@@ -1,0 +1,12 @@
+{
+  "name": "bac-draft-room",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Baltimore Athletic Club draft room and player registration server",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
