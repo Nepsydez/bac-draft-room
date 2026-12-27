@@ -153,7 +153,9 @@ const contentTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; c
 function serveStatic(req, res, url) {
   const relative = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
   const file = path.resolve(ROOT, `.${relative}`);
-  if (!file.startsWith(`${ROOT}${path.sep}`) && file !== path.join(ROOT, "index.html")) return json(res, 403, { error: "Forbidden" });
+  // Only the page and its assets are public. Everything else in ROOT (the SQLite database, .env, .git) must stay private.
+  const isPublic = file === path.join(ROOT, "index.html") || file.startsWith(path.join(ROOT, "assets") + path.sep);
+  if (!isPublic) return json(res, 404, { error: "Not found" });
   fs.stat(file, (error, info) => {
     if (error || !info.isFile()) return json(res, 404, { error: "Not found" });
     res.writeHead(200, { "Content-Type": contentTypes[path.extname(file).toLowerCase()] || "application/octet-stream" });
