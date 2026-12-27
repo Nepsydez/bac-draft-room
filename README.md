@@ -2,16 +2,30 @@
 
 Player signup and a live snake draft for the Baltimore Athletic Club indoor cup.
 
-**Status:** being rebuilt with React and Supabase. The draft rules and their tests are done. The signup, admin and draft screens come next.
+**Status:** being rebuilt with React and Supabase. Signup, the admin page and private links work. The live draft screen comes next.
 
 ## Run it
 
-You need Node 22.12 or newer.
+You need Node 22.12 or newer and a free [Supabase](https://supabase.com) project.
+
+1. In the Supabase SQL Editor, run `supabase/migrations/0001_tables.sql`, then `0002_functions.sql`.
+2. Copy `.env.example` to `.env.local` and fill in your project URL and publishable key.
+3. Install and start the site:
 
 ```bash
 npm install
 npm run dev
 ```
+
+## Make a draft
+
+Run this in the Supabase SQL Editor. The second value is used in the links, so keep it short, with lowercase letters, numbers and dashes.
+
+```sql
+select private.create_draft('BAC Indoor Cup', 'indoor-cup');
+```
+
+It returns a secret. Open `/#/admin/<secret>` on the site, and keep that link private. Everything else is done from the admin page.
 
 ## Test the draft rules
 
