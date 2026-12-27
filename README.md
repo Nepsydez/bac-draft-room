@@ -1,23 +1,32 @@
 # BAC Draft Room
 
-## Run the site with its SQLite registration database
+Player signup and a live snake draft for the Baltimore Athletic Club indoor cup.
 
-This project uses Node 22's built-in SQLite support. From the project folder:
+**Status:** being rebuilt with React and Supabase. The draft rules and their tests are done. The signup, admin and draft screens come next.
 
-```bash
-node server.js
-```
+## Run it
 
-Open <http://localhost:8000>. The database is created automatically at `data/bac-draft.sqlite` and is ignored by Git.
-
-## Confirmation email setup
-
-Email is sent through Resend when these environment variables are set:
+You need Node 22.12 or newer.
 
 ```bash
-export RESEND_API_KEY="your_resend_api_key"
-export FROM_EMAIL="BAC Draft Room <noreply@your-domain.com>"
-node server.js
+npm install
+npm run dev
 ```
 
-Without those variables, registrations are still saved to SQLite, but confirmation email delivery is disabled.
+## Test the draft rules
+
+```bash
+npm test
+```
+
+The tests run every rule against a temporary Postgres database in memory. They need no account or setup.
+
+## Where things are
+
+| Folder | What's in it |
+|---|---|
+| `src/` | The React website |
+| `supabase/migrations/` | Database tables, then the draft rules as Postgres functions |
+| `tests/` | Tests for the rules, clock, admin controls and privacy |
+
+Browsers can't read the tables directly. Every action goes through a function that checks the secret link, the turn, the clock and the player.
