@@ -4,7 +4,7 @@ import { CaptainList } from '../components/Lobby.jsx'
 import PlayerForm from '../components/PlayerForm.jsx'
 import { ConfirmButton, CopyButton, ErrorText } from '../components/ui.jsx'
 import { call } from '../lib/api.js'
-import { captainLink, joinLink, roomLink } from '../lib/links.js'
+import { adminLink, captainLink, joinLink, roomLink } from '../lib/links.js'
 import { forecast, label, positionText } from '../lib/players.js'
 import { getSecrets } from '../lib/secrets.js'
 import { useAction } from '../lib/useAction.js'
@@ -107,6 +107,9 @@ function Share({ slug }) {
         <CopyButton className="btn primary" text={joinLink(slug)}>Copy signup link</CopyButton>
         <CopyButton text={roomLink(slug)}>Copy draft room link</CopyButton>
       </div>
+      <h3>Your admin link</h3>
+      <p className="muted">Save this somewhere safe. It opens this page on another phone or computer. Anyone who has it controls the draft, so share it only with someone helping you run it.</p>
+      <CopyButton text={adminLink(getSecrets(slug).admin)}>Copy admin link</CopyButton>
     </section>
   )
 }
