@@ -3,7 +3,7 @@ import { label, positionText, positions } from '../lib/players.js'
 import { ErrorText } from './ui.jsx'
 
 // Everyone still available. Captains can also star players and choose one to draft.
-export default function PlayerPool({ players, wishlist, selected, onSelect, title }) {
+export default function PlayerPool({ players, wishlist, selected, onSelect, title, empty = 'No players here yet.' }) {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const wished = wishlist ? wishlist.ids.map((id) => players.find((p) => p.id === id)).filter(Boolean) : []
@@ -28,7 +28,7 @@ export default function PlayerPool({ players, wishlist, selected, onSelect, titl
       {list.length === 0 && (
         <p className="muted empty">
           {showing === 'wishlist' && !wished.length ? 'Tap the star next to a player to add them here.'
-            : players.length ? 'No players match.' : 'No players here yet.'}
+            : players.length ? 'No players match.' : empty}
         </p>
       )}
       <ul className="pool">

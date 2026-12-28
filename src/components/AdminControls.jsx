@@ -18,6 +18,9 @@ export default function AdminControls({ state: { draft }, info: { last, player }
           <ConfirmButton key={last.pickNo} className="btn small" disabled={busy} confirm={`Undo ${player[last.playerId]?.name}?`}
             onConfirm={() => admin('admin_undo', { p_pick_no: last.pickNo })}>Undo last pick</ConfirmButton>
         )}
+        <button type="button" className="btn small" disabled={busy} onClick={() => admin('admin_set_reactions', { p_on: !draft.reactionsOn })}>
+          Turn reactions {draft.reactionsOn ? 'off' : 'on'}
+        </button>
       </div>
       <ErrorText>{error}</ErrorText>
     </div>

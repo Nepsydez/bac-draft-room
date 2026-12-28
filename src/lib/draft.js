@@ -39,6 +39,55 @@ export function readClock(draft, teamCount, now) {
   return { phase: left > 0 ? 'running' : 'over', left, part: Math.min(1, left / full) }
 }
 
+const ORDER_MS = 8000 // these two match the waits in supabase/migrations/0002_functions.sql
+const REVEAL_MS = 3000
+const PARTY_MS = 5000
+
+// The moment the room is showing off right now, and when that next changes.
+// It depends only on server time, so every screen shows the same thing.
+export function showAt({ draft, teams, picks }, now) {
+  const last = picks.filter((p) => p.playerId).at(-1)
+  if (last) {
+    const over = last.at + REVEAL_MS
+    if (now < over) return { kind: 'pick', until: over }
+    if (draft.status === 'done' && now < over + PARTY_MS) return { kind: 'done', until: over + PARTY_MS }
+    return { kind: null, until: null }
+  }
+  // Skipped when a pause cut into the first pick, because everyone knows the order by then.
+  const fullClock = draft.turnEndsAt - draft.turnStartsAt >= 1000 * draft.firstPickSeconds - 5
+  if (draft.status !== 'live' || now >= draft.turnStartsAt || !fullClock) return { kind: null, until: null }
+  // Teams appear one at a time, last place first, leaving three seconds to take it in.
+  const first = draft.turnStartsAt - ORDER_MS + 1000
+  const gap = (ORDER_MS - 4000) / teams.length
+  const shown = Math.min(teams.length, Math.max(0, Math.floor((now - first) / gap) + 1))
+  return { kind: 'order', shown, until: shown < teams.length ? first + shown * gap : draft.turnStartsAt }
+}
+
+// Who has the draft open, from Supabase's list of devices. A phone and a laptop
+// with the same captain link both count as that captain.
+export function readCrowd(devices) {
+  const captains = {}
+  for (const tabs of Object.values(devices)) {
+    for (const { teamId, ready } of tabs) {
+      if (teamId) captains[teamId] = ready || captains[teamId] === 'ready' ? 'ready' : 'here'
+    }
+  }
+  return { count: Object.keys(devices).length, captains }
+}
+
+// The name for the back of a shirt: the surname, or the first name if that won't fit.
+export function shirtName(name) {
+  const parts = name.trim().split(/\s+/)
+  const surname = parts.at(-1)
+  return surname.length <= 12 ? surname : parts[0].slice(0, 12)
+}
+
+// Black or white, whichever is easier to read on a team's colour.
+export function inkOn(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#10151d' : '#ffffff'
+}
+
 export function teamsCsv(rosters, positionText) {
   // A leading ' stops spreadsheets from treating a name like "=1+1" as a formula.
   const cell = (v) => `"${String(v ?? '').replace(/^[=+\-@\t]/, "'$&").replaceAll('"', '""')}"`

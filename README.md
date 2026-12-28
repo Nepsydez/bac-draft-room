@@ -2,13 +2,13 @@
 
 Player signup and a live snake draft for the Baltimore Athletic Club indoor cup.
 
-**Status:** being rebuilt with React and Supabase. Signup, the admin page and the live draft room work. The animations, sounds and reactions, then hosting, come next.
+**Status:** being rebuilt with React and Supabase. Signup, the admin page and the live draft room work, with a lobby, reveals, sounds and emoji reactions. Hosting comes next.
 
 ## Run it
 
 You need Node 22.12 or newer and a free [Supabase](https://supabase.com) project.
 
-1. In the Supabase SQL Editor, run `supabase/migrations/0001_tables.sql`, then `0002_functions.sql`.
+1. In the Supabase SQL Editor, run each file in `supabase/migrations/` once, in number order.
 2. Copy `.env.example` to `.env.local` and fill in your project URL and publishable key.
 3. Install and start the site:
 
@@ -41,6 +41,10 @@ The tests run every rule against a temporary Postgres database in memory. They n
 |---|---|
 | `src/` | The React website |
 | `supabase/migrations/` | Database tables, then the draft rules as Postgres functions |
-| `tests/` | Tests for the rules, clock, admin controls, privacy and what the room shows |
+| `tests/` | Tests for the rules, clock, admin controls, privacy, reactions and what the room shows |
 
 Browsers can't read the tables directly. Every action goes through a function that checks the secret link, the turn, the clock and the player.
+
+## Live message limits
+
+Supabase's free plan allows 200 open connections and 100 live messages a second, and counts each phone a message reaches. Emoji reactions are therefore added up in the database and sent as one total, at most once a second. Keep that in mind before adding anything else that sends live messages.

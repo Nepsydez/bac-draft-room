@@ -1,10 +1,7 @@
-import { useCountdown } from '../lib/useCountdown.js'
-
 const R = 44
 const LENGTH = 2 * Math.PI * R
 
-export default function PickClock({ state }) {
-  const { phase, left, part } = useCountdown(state)
+export default function PickClock({ clock: { phase, left, part } }) {
   const seconds = Math.ceil(left / 1000)
   const urgent = phase === 'over' || (phase === 'running' && seconds <= 5)
   const note = { reveal: 'next', paused: 'paused', over: 'time’s up' }[phase]

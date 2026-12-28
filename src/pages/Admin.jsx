@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { CaptainList } from '../components/Lobby.jsx'
 import PlayerForm from '../components/PlayerForm.jsx'
 import { ConfirmButton, CopyButton, ErrorText } from '../components/ui.jsx'
 import { call } from '../lib/api.js'
@@ -7,6 +8,7 @@ import { captainLink, joinLink, roomLink } from '../lib/links.js'
 import { forecast, label, positionText } from '../lib/players.js'
 import { getSecrets } from '../lib/secrets.js'
 import { useAction } from '../lib/useAction.js'
+import { useCrowd } from '../lib/useCrowd.js'
 
 export default function Admin({ state, refresh }) {
   const { draft, me } = state
@@ -49,8 +51,9 @@ export default function Admin({ state, refresh }) {
   )
 }
 
-function DraftNight({ state: { draft, teams, players }, admin, setup }) {
+function DraftNight({ state: { draft, teams, players, me }, admin, setup }) {
   const { run, busy, error } = useAction()
+  const { captains } = useCrowd(draft, me.teamId)
   const navigate = useNavigate()
   if (!setup) {
     return (
@@ -70,6 +73,7 @@ function DraftNight({ state: { draft, teams, players }, admin, setup }) {
   const approved = players.filter((p) => p.status === 'approved').length
   const { picks, reserves, short } = forecast({ approved, teams: teams.length, squadSize: draft.squadSize })
   const ready = !missing && picks > 0
+  const notReady = teams.filter((t) => captains[t.id] !== 'ready').length
   const notes = [
     missing && `Choose ${missing} more captain${missing > 1 ? 's' : ''}.`,
     !picks && 'Approve more players.',
@@ -86,8 +90,10 @@ function DraftNight({ state: { draft, teams, players }, admin, setup }) {
     <section className="card">
       <h2>Draft night</h2>
       <p className="muted">{notes.join(' ')}</p>
+      <CaptainList teams={teams} players={players} captains={captains} />
       <ErrorText>{error}</ErrorText>
-      <ConfirmButton className="btn primary" disabled={!ready || busy} confirm="Start now and close signups?" onConfirm={start}>Start the draft</ConfirmButton>
+      <ConfirmButton className="btn primary" disabled={!ready || busy}
+        confirm={notReady ? `${notReady} captain${notReady > 1 ? 's aren’t' : ' isn’t'} ready. Start anyway?` : 'Start now and close signups?'} onConfirm={start}>Start the draft</ConfirmButton>
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import { describe as group, expect, it } from 'vitest'
-import { describe, readClock, teamsCsv } from '../src/lib/draft.js'
+import { describe, inkOn, readClock, readCrowd, shirtName, showAt, teamsCsv } from '../src/lib/draft.js'
 
 const player = (id, extra) => ({ id, name: `Player ${id}`, position: 'Forward', ...extra })
 const state = {
@@ -57,5 +57,54 @@ group('the spreadsheet', () => {
     expect(csv).toHaveLength(5)
     expect(csv[1]).toBe('"Team B","Player 2","Captain","Forward",""')
     expect(csv[2]).toBe(`"Team B","'=SUM(""x"")","Player","Forward","1"`)
+  })
+})
+
+group('the show', () => {
+  const at = (now, { made = 0, ...draft } = {}) => showAt({
+    ...state,
+    draft: { ...state.draft, currentPick: made + 1, turnStartsAt: 8000, turnEndsAt: 38000, ...draft },
+    picks: state.picks.map((p, i) => ({ ...p, playerId: i < made ? i + 3 : null, at: i < made ? 10000 * (i + 1) : null })),
+  }, now)
+  it('reveals the draft order one team at a time', () => {
+    expect(at(500)).toEqual({ kind: 'order', shown: 0, until: 1000 })
+    expect(at(1000)).toEqual({ kind: 'order', shown: 1, until: 3000 })
+    expect(at(3000)).toEqual({ kind: 'order', shown: 2, until: 8000 })
+    expect(at(8000).kind).toBe(null)
+  })
+  it('does not repeat the order after a pause, or before the draft', () => {
+    expect(at(6000, { turnEndsAt: 20000 }).kind).toBe(null)
+    expect(at(6000, { status: 'paused', turnStartsAt: null, turnEndsAt: null }).kind).toBe(null)
+    expect(at(6000, { status: 'signup', turnStartsAt: null, turnEndsAt: null }).kind).toBe(null)
+  })
+  it('shows each pick for three seconds, and not again after an undo', () => {
+    expect(at(20100, { made: 2 })).toEqual({ kind: 'pick', until: 23000 })
+    expect(at(23000, { made: 2 }).kind).toBe(null)
+    expect(at(30500, { made: 1, turnStartsAt: 33000, turnEndsAt: 48000 }).kind).toBe(null)
+  })
+  it('shows the last pick, then celebrates, then stops', () => {
+    const done = { made: 4, status: 'done', currentPick: null, turnStartsAt: null, turnEndsAt: null }
+    expect(at(41000, done).kind).toBe('pick')
+    expect(at(43000, done)).toEqual({ kind: 'done', until: 48000 })
+    expect(at(48000, done).kind).toBe(null)
+  })
+})
+
+group('the lobby', () => {
+  it('counts devices, and calls a captain ready if any of theirs is', () => {
+    expect(readCrowd({})).toEqual({ count: 0, captains: {} })
+    expect(readCrowd({
+      phone: [{ teamId: 'a', ready: true }], laptop: [{ teamId: 'a', ready: false }],
+      other: [{ teamId: 'b', ready: false }, { teamId: 'b', ready: false }], fan: [{ teamId: null }],
+    })).toEqual({ count: 4, captains: { a: 'ready', b: 'here' } })
+  })
+})
+
+group('the shirt', () => {
+  it('fits the name', () => {
+    expect(['Dev Patel', 'Pelé', 'Leo Maximilian-Featherstonehaugh'].map(shirtName)).toEqual(['Patel', 'Pelé', 'Leo'])
+  })
+  it('stays readable on light and dark colours', () => {
+    expect(['#d6333a', '#3b82f6', '#64748b', '#e0a526', '#ffffff'].map(inkOn)).toEqual(['#ffffff', '#ffffff', '#ffffff', '#10151d', '#10151d'])
   })
 })
