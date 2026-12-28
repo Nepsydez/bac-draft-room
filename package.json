@@ -1,12 +1,29 @@
 {
   "name": "bac-draft-room",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Baltimore Athletic Club draft room and player registration server",
+  "type": "module",
+  "description": "Baltimore Athletic Club player signup and live draft room",
   "scripts": {
-    "start": "node server.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "canvas-confetti": "^1.9.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12"
   }
 }
