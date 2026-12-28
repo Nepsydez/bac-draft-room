@@ -1,0 +1,135 @@
+/* The pitch, the squads standing on it, and a new player's walk out. The lines and the
+   places people stand come from src/lib/pitch.js. */
+.arena { --turf: #2f6a2a; --mown: #397832; position: relative; flex: 1; min-height: 0; container-type: size; }
+.arena > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.arena > svg * { vector-effect: non-scaling-stroke; }
+.boards { fill: #fff; }
+.kickplate { fill: var(--gold); }
+.rail { fill: none; stroke: var(--team, var(--crimson)); stroke-width: 4; stroke-linecap: round; }
+.turf { fill: var(--turf); }
+.mown { fill: var(--mown); }
+.lines, .edge { fill: none; stroke: #ffffffc7; stroke-width: 2; }
+.mark { fill: #ffffffc7; }
+.goal { fill: #1c0710; stroke: var(--team, var(--crimson)); stroke-width: 3; stroke-linejoin: round; }
+.net { fill: none; stroke: #ffffff70; stroke-width: 1; }
+
+.court { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.court .arena { width: 100%; max-width: 100%; align-self: center; }
+.tifo { flex: none; width: min(80%, 460px); margin: 0 auto -4px; }
+.line-up {
+  /* Shirts are as big as fits next to each other, and between the rows with a name under
+     each one and a little air. A name is 1.1 of its text size plus 5px of padding. */
+  --name: clamp(11.5px, min(3.5cqw, 17cqh / var(--rows)), 16px);
+  --wide: min(74cqw / var(--most), (62cqh / (var(--rows) - 1) - var(--name) * 1.1 - 9px) / 0.85, 128px);
+  position: absolute; inset: 0; margin: 0; padding: 0; list-style: none;
+}
+.line-up li, .stand { position: absolute; width: calc(var(--wide) * (0.5 + 0.5 * var(--near))); translate: -50% -56%; }
+.line-up li { transition: left 0.6s var(--settle), top 0.6s var(--settle); }
+.spot { position: relative; display: grid; justify-items: center; width: 100%; padding: 0; border: 0; background: none; color: #fff; font: inherit; line-height: 1; }
+button.spot { cursor: pointer; }
+.spot .shirt { position: relative; width: 100%; transition: scale 0.45s var(--spring), translate 0.25s var(--settle), opacity 0.12s; }
+button.spot::before { content: ""; position: absolute; inset: auto 4% 12px; height: 26%; background: radial-gradient(closest-side, #000000a6, #0000); }
+button.spot:hover .shirt { translate: 0 -5px; }
+button.spot:active .shirt { scale: 0.92; }
+.spot b {
+  position: relative; max-width: max(150%, calc(78cqw / var(--most))); margin-top: -8%; padding: 3px 7px 2px; overflow: hidden; border-radius: 5px; background: #1c0710d9;
+  font-size: var(--name); font-weight: 700; font-stretch: 86%; line-height: 1.1; white-space: nowrap; text-overflow: ellipsis;
+}
+.crowded b { padding-inline: 4px; font-stretch: 75%; }
+.open-shirt path { fill: #ffffff1f; stroke: #ffffffb3; stroke-width: 3; stroke-dasharray: 7 6; }
+.open-shirt + b { background: none; }
+.line-up .you .spot::before { inset: auto -14% 2px; height: 50%; background: radial-gradient(closest-side, #ffd36b, #ffb81c66 60%, #0000); }
+.line-up .you b { background: var(--gold); color: #000; }
+/* A new player's place stays empty until the shirt gets there. Then it lands with a thump. */
+.line-up .incoming .shirt, .bench .incoming .shirt { opacity: 0; scale: 1.7; transition: none; }
+.line-up .incoming b, .incoming .spot::before { opacity: 0; }
+.line-up li::after { content: ""; position: absolute; inset: auto 0 10px; height: 40%; border: 3px solid var(--gold); border-radius: 50%; opacity: 0; scale: 2.6; transition: scale 0.7s var(--settle), opacity 0.7s; pointer-events: none; }
+.line-up .incoming::after { opacity: 1; scale: 0; transition: none; }
+
+/* Squads side by side: swipe through them, or tap a team. */
+.squads { position: relative; }
+.courts { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.courts::-webkit-scrollbar { display: none; }
+.courts > .court { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.teams { position: relative; display: flex; gap: 8px; margin: 0 -16px 10px; padding: 0 16px; overflow-x: auto; list-style: none; scrollbar-width: none; }
+.teams::-webkit-scrollbar { display: none; }
+.teams li { flex: 1 0 auto; }
+.team-tab {
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px; padding: 5px 14px 5px 7px; overflow: hidden;
+  border: 0; border-radius: 10px; background: var(--raised); color: #fff; font: inherit; line-height: 1.15; text-align: left; white-space: nowrap;
+  cursor: pointer; transition: background-color 0.25s, color 0.25s;
+}
+.team-tab .shirt { flex: none; width: 36px; }
+.team-tab strong { display: block; max-width: 9em; overflow: hidden; font-stretch: 88%; text-overflow: ellipsis; }
+.team-tab small { font-size: 14px; }
+.team-tab[aria-pressed="true"] { --soft: #574247; background: #fff; color: #000; }
+.team-tab.live small { color: var(--gold); font-weight: 700; }
+.team-tab.live[aria-pressed="true"] small { color: #b00d2d; }
+.pips { display: none; }
+
+/* Three seconds of fame. Suspense for the first 0.6 seconds, then the shirt turns round.
+   The words get the room they need, and the shirt fills what's left, up to KIT. */
+.walkout {
+  --kit: min(61vw, 34vh, 325px); --big: clamp(38px, 11.5vw, 76px);
+  position: fixed; inset: 0; z-index: 6; display: grid; grid-template-rows: auto minmax(70px, var(--kit)) auto; align-content: center; justify-items: center; gap: 10px;
+  padding: 20px 16px calc(var(--bar, 80px) + 20px); overflow: hidden;
+  background: #14020799; background: radial-gradient(circle at 50% 42%, #3a0a17, #140207 75%); color: #fff; text-align: center;
+  animation: appear 0.2s;
+}
+.walkout > * { position: relative; }
+.walkout .arena { position: absolute; inset: 46% -45% -34%; opacity: 0.62; }
+.walkout .boards { fill: #1c0710; } /* lights down, so white words are easy to read over them */
+.walkout .kickplate { fill: #a87408; }
+.walkout .lights { position: absolute; inset: 0; mask-image: linear-gradient(#000 34%, #0000 66%); }
+.lights::before, .lights::after {
+  content: ""; position: absolute; inset: -20% -30%; transform-origin: 50% 0; mix-blend-mode: screen;
+  background: conic-gradient(from 168deg at 50% 0, #0000, #ffffff38 12deg, #0000 24deg);
+  animation: beam 3.6s ease-in-out both;
+}
+.lights::before { translate: -28% 0; --from: -46deg; --to: -14deg; }
+.lights::after { translate: 28% 0; --from: 46deg; --to: 14deg; }
+@keyframes beam { from { rotate: var(--from); } 18%, 100% { rotate: var(--to); } }
+.walkout::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #fff 0, color-mix(in srgb, var(--team) 72%, #fff) 14%, var(--team) 34%, #0000 70%); animation: lit 0.5s 0.6s backwards; }
+@keyframes lit { from { opacity: 0; } }
+.walkout::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash 0.4s 0.6s; pointer-events: none; }
+@keyframes flash { from { opacity: 0.85; } }
+.walkout > .scarf { width: min(100%, 520px); animation: unroll 0.45s 0.66s steps(18) backwards; }
+@keyframes unroll { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
+.kit { height: 100%; aspect-ratio: 128 / 126; perspective: 900px; animation: drop-in 0.62s var(--settle); }
+@keyframes drop-in { from { opacity: 0; translate: 0 -60%; scale: 0.6; } }
+.spin { display: grid; transform-style: preserve-3d; transform: rotateY(180deg); animation: spin 0.68s cubic-bezier(0.3, 0.1, 0.3, 1); }
+@keyframes spin { from { transform: rotateY(-540deg); } }
+.spin > * { grid-area: 1 / 1; width: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.spin > :last-child { transform: rotateY(180deg); }
+.walkout-text { display: grid; justify-items: center; gap: 4px; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 1px 8px #0009; }
+.signed-as { padding: 4px 12px 3px; border-radius: 6px; background: #fff; color: #000; font-weight: 700; text-shadow: none; animation: appear 0.15s 0.1s backwards; }
+.walkout-text strong { font-size: calc(var(--big) * var(--fit, 1)); font-weight: 800; line-height: 0.96; letter-spacing: -0.02em; animation: slam 0.4s 0.62s var(--settle) backwards; }
+@keyframes slam { from { opacity: 0; scale: 1.7; } }
+.walkout-text em { font-size: 22px; font-weight: 700; }
+.walkout-text > p:not(.signed-as) { max-width: 34ch; }
+.walkout-text strong ~ * { animation: appear 0.3s 0.95s backwards; }
+.walkout.leaving { opacity: 0; pointer-events: none; transition: opacity 0.35s; }
+.leaving .kit { visibility: hidden; }
+
+@media (min-width: 600px) { .court .arena { width: auto; aspect-ratio: 1.24; } }
+@media (min-width: 600px) and (min-height: 800px) {
+  .walkout-text { gap: 8px; font-size: 22px; }
+  .walkout-text em { font-size: 30px; }
+}
+@media (max-width: 899px) {
+  .squads .panel-head { display: contents; }
+  .squads .panel-head h2 { display: none; } /* the tabs say it already */
+  .squads .panel-head .btn { position: absolute; top: 112px; left: 50%; z-index: 2; translate: -50% 0; animation: appear 0.2s; }
+  .squads .panel-head .btn:active { translate: -50% 4px; }
+  /* A captain with players to choose keeps the list in view, and gets a strip above the bar. */
+  .walkout.compact {
+    --big: 27px;
+    inset: auto 8px calc(var(--bar, 80px) + 8px); grid-template: auto / 104px 1fr; align-items: center; justify-items: start; gap: 0 14px; padding: 12px 14px;
+    border-radius: 16px; text-align: left; box-shadow: 0 12px 40px #000c; animation: rise 0.3s var(--settle);
+  }
+  .compact > .scarf { display: none; }
+  .compact .kit { width: 100%; height: auto; }
+  .compact .walkout-text { justify-items: start; font-size: 15px; }
+  .compact .walkout-text em { font-size: 16px; }
+  .compact .walkout-text p:not(.signed-as) { display: none; }
+}

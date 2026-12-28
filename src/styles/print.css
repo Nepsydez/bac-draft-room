@@ -1,0 +1,17 @@
+/* The finished squads on paper: a scarf and a list for each team. */
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; color: #000; }
+  body { --soft: #444; }
+  * { animation: none !important; transition: none !important; } /* or things print halfway through fading in */
+  .header .strip, .switch, .header .icon, .tools, .top .tabs, .at-players, .at-picks, .draft-bar, .walkout, .stage p, .lobby-grid, .squad .arena { display: none !important; }
+  .wrap { padding: 0; }
+  .room-grid, .room-grid > .at-teams { display: block !important; }
+  .stage.waiting { padding: 6px 0 12px; }
+  .full-time { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .squad { break-inside: avoid; }
+  .squad .tifo { width: 100%; }
+  .squad ol { margin: 0; padding: 6px 12px; border: 1px solid #000; }
+  .squad ol .you { background: none; }
+  .squad canvas { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
