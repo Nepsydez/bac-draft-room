@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import Loading from '../components/Loading.jsx'
 import { call } from '../lib/api.js'
 import { saveSecret } from '../lib/secrets.js'
 
@@ -25,7 +26,7 @@ export default function OpenLink({ kind }) {
     return () => { current = false }
   }, [kind, secret, navigate])
 
-  if (!error) return <p className="loading" role="status">Opening your link…</p>
+  if (!error) return <Loading>Opening your link…</Loading>
   return (
     <section className="hero">
       <h1>That link didn’t open.</h1>

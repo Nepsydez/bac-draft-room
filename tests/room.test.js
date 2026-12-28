@@ -1,5 +1,7 @@
 import { describe as group, expect, it } from 'vitest'
-import { describe, inkOn, readClock, readCrowd, shirtName, showAt, teamsCsv } from '../src/lib/draft.js'
+import { describe, inkOn, inRows, openTab, readClock, readCrowd, shirtName, showAt, teamsCsv } from '../src/lib/draft.js'
+import { designs } from '../src/lib/knit.js'
+import { kits } from '../src/lib/kits.js'
 
 const player = (id, extra) => ({ id, name: `Player ${id}`, position: 'Forward', ...extra })
 const state = {
@@ -34,6 +36,23 @@ group('what the room shows', () => {
   it('leaves unapproved players out for the admin', () => {
     const players = [player(1, { status: 'approved' }), player(8, { status: 'pending' }), player(9, { status: 'approved' })]
     expect(describe({ ...state, players, picks: [] }).available.map((p) => p.id)).toEqual([9])
+  })
+  it('opens full time on the squads, whatever you had tapped', () => {
+    const during = ['players', 'teams', 'picks'], after = ['teams', 'picks'] // nobody left, so no reserves
+    const viewer = { done: false, captain: false }, captain = { done: false, captain: true }
+    expect([openTab(during, null, viewer), openTab(during, null, captain)]).toEqual(['teams', 'players'])
+    for (const id of during) {
+      expect(openTab(during, { id, done: false }, captain)).toBe(id)
+      expect(openTab(after, { id, done: false }, { ...captain, done: true })).toBe('teams')
+    }
+    expect(openTab(after, { id: 'picks', done: true }, { ...viewer, done: true })).toBe('picks')
+    // Undo the last pick, and you're back where you were.
+    expect(openTab(during, { id: 'picks', done: false }, captain)).toBe('picks')
+    // Reserves can disappear while you're looking at them.
+    expect(openTab(after, { id: 'players', done: true }, { ...viewer, done: true })).toBe('teams')
+  })
+  it('lines up the final squads without leaving one on its own', () => {
+    expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(inRows)).toEqual([2, 3, 4, 5, 3, 4, 4, 5, 5])
   })
 })
 
@@ -104,7 +123,22 @@ group('the shirt', () => {
   it('fits the name', () => {
     expect(['Dev Patel', 'Pelé', 'Leo Maximilian-Featherstonehaugh'].map(shirtName)).toEqual(['Patel', 'Pelé', 'Leo'])
   })
-  it('stays readable on light and dark colours', () => {
-    expect(['#d6333a', '#3b82f6', '#64748b', '#e0a526', '#ffffff'].map(inkOn)).toEqual(['#ffffff', '#ffffff', '#ffffff', '#10151d', '#10151d'])
+  it('stays readable on every team colour', () => {
+    const light = (hex) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+    for (const colour of Object.keys(kits)) expect(contrast(colour, inkOn(colour)), colour).toBeGreaterThan(4.5)
+    expect([inkOn('#ffffff'), inkOn('#000000')]).toEqual(['#000000', '#ffffff'])
+  })
+})
+
+group('the scarves', () => {
+  it('have a real colour for every stitch', () => {
+    const plans = [designs.strip({ width: 1280, height: 18 }), ...Object.keys(kits).map((colour) => designs.clock({ width: 390, height: 24, colour }))]
+    for (const { cols, rows, chart } of plans) {
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) expect(chart(x, y)).toMatch(/^#[0-9a-f]{6}$/)
+    }
   })
 })

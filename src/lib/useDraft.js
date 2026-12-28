@@ -3,6 +3,7 @@ import { call, supabase } from './api.js'
 import { getSecrets } from './secrets.js'
 
 const CHECK_EVERY = 10_000 // a backup in case a live update is missed
+const RETRY_EVERY = 2000 // while the connection is lost
 
 // The draft as this device is allowed to see it, kept up to date.
 export function useDraft(slug) {
@@ -46,6 +47,13 @@ export function useDraft(slug) {
       if (channel) supabase.removeChannel(channel)
     }
   }, [slug, refresh])
+
+  const lost = error?.code === 'UNKNOWN'
+  useEffect(() => {
+    if (!lost) return
+    const timer = setInterval(refresh, RETRY_EVERY)
+    return () => clearInterval(timer)
+  }, [lost, refresh])
 
   return { state, error, refresh }
 }

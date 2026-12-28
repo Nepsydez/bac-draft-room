@@ -10,6 +10,7 @@ export function useWishlist(saved, secret) {
 
   useEffect(() => {
     const w = work.current
+    let retry
     w.wanted = ids
     const save = async () => {
       if (w.saving) return
@@ -23,11 +24,13 @@ export function useWishlist(saved, secret) {
         setError(null)
       } catch (e) {
         setError(`Your wishlist didn’t save. ${e.message}`)
+        if (e.code === 'UNKNOWN') retry = setTimeout(save, 3000) // the connection dropped
       } finally {
         w.saving = false
       }
     }
     if (w.stored !== ids) save()
+    return () => clearTimeout(retry)
   }, [ids, secret])
 
   const toggle = (id) => setIds((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]))

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { forgetDraft, rememberDraft } from '../lib/myDrafts.js'
 import { useDraft } from '../lib/useDraft.js'
+import Loading from './Loading.jsx'
 
 // Loads a draft and passes it to a page, handling "loading" and "no such draft".
 export default function DraftPage({ page: Page }) {
@@ -14,12 +15,12 @@ export default function DraftPage({ page: Page }) {
     else if (name) rememberDraft(slug, name)
   }, [slug, name, gone])
   if (!state) {
-    if (!error) return <p className="loading" role="status">Loading the draft…</p>
+    if (!error) return <Loading>Loading the draft…</Loading>
     return (
       <section className="hero">
         <h1>{gone ? 'We can’t find that draft.' : 'The draft didn’t load.'}</h1>
         <p>{error.message}</p>
-        <button className="btn" onClick={refresh}>Try again</button>
+        <button type="button" className="btn" onClick={refresh}>Try again</button>
       </section>
     )
   }

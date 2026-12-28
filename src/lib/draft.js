@@ -22,11 +22,19 @@ export function describe({ draft, teams, players, picks, me }) {
   return {
     player, team, available, made, onClock, upcoming, rosters,
     last: made.at(-1) ?? null,
+    myNext: myNext || null,
     round: onClock ? Math.ceil(onClock.pickNo / teams.length) : null,
     // 0 when it's my turn, 1 when I'm next, and null when I have no picks left.
     myTurnIn: myNext ? myNext.pickNo - onClock.pickNo : null,
   }
 }
+
+// Which tab a phone shows: the one you tapped, as long as it's still there. Full time always
+// opens on the squads, whatever you were looking at before.
+export const openTab = (tabs, tapped, { done, captain }) => (tapped?.done === done && tabs.includes(tapped.id) ? tapped.id : done || !captain ? 'teams' : 'players')
+
+// How many teams to put side by side on a laptop: all of them, or half when it's crowded.
+export const inRows = (teams) => (teams > 5 ? Math.ceil(teams / 2) : teams)
 
 // Where the clock is right now. "now" is server time in milliseconds.
 export function readClock(draft, teamCount, now) {
@@ -82,11 +90,21 @@ export function shirtName(name) {
   return surname.length <= 12 ? surname : parts[0].slice(0, 12)
 }
 
-// Black or white, whichever is easier to read on a team's colour.
+// A short name for tight places: "Kofi M."
+export function shortName(name) {
+  const [first, ...rest] = name.trim().split(/\s+/)
+  return rest.length ? `${first} ${[...rest.at(-1)][0].toUpperCase()}.` : first
+}
+
+// Black or white, whichever stands out more on a team's colour.
 export function inkOn(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#10151d' : '#ffffff'
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return (light + 0.05) / 0.05 > 1.05 / (light + 0.05) ? '#000000' : '#ffffff'
 }
+
+// Letters get narrower as a name gets longer, so every name fills its line.
+export const stretchFor = (text) => (text.length <= 9 ? 125 : text.length <= 15 ? 100 : 75)
 
 export function teamsCsv(rosters, positionText) {
   // A leading ' stops spreadsheets from treating a name like "=1+1" as a formula.

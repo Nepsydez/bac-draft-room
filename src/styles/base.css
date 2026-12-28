@@ -1,0 +1,175 @@
+/* The font, colours, buttons and forms that every page uses. */
+
+/* Anek stretches from narrow to very wide. Wide and heavy is for shouting, normal is for
+   reading. The file has its line spacing trimmed so text sits in the middle of buttons,
+   in Safari as well. */
+@font-face {
+  font-family: Anek; src: url(../../assets/fonts/anek-latin.woff2) format('woff2');
+  font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+}
+
+/* The club's kit: maroon, white and a flash of gold. Crimson and blue are from the
+   flag of Nepal, black and gold from the flag of Maryland. */
+:root {
+  --maroon: #7a1029;
+  --deep: #560a1c;
+  --night: #2b0610;
+  --crimson: #dc143c;
+  --gold: #ffb81c;
+  --blue: #1a4fc0;
+  /* The page, and what sits on it. White cards swap these over, further down. */
+  --ground: var(--maroon);
+  --sunk: var(--deep);
+  --raised: #ffffff1c;
+  --text: #fff;
+  --soft: #f4ccd4;
+  --line: #ffffff33;
+  --page: 1200px;
+  /* SPRING goes a little too far and comes back, like something landing. SETTLE just glides in.
+     iPhones older than iOS 17.2 get this simpler spring. The full one is just below. */
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --settle: cubic-bezier(0.2, 0.9, 0.25, 1);
+  font-family: Anek, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --spring: linear(0, 0.077, 0.245, 0.452, 0.657, 0.839, 0.974, 1.064, 1.114, 1.132, 1.126, 1.105, 1.079, 1.051, 1.026, 1.007, 0.994, 0.986, 0.983, 0.985, 0.989, 1); }
+}
+* { box-sizing: border-box; }
+body {
+  /* SIDE is the gap between the edge of the screen and the text, for bars that reach both
+     edges. On an iPhone held sideways, it also keeps clear of the notch. */
+  --side: max(16px, env(safe-area-inset-left), calc(50vw - var(--page) / 2 + 16px));
+  margin: 0; min-height: 100dvh; background: var(--ground); color: var(--text); line-height: 1.45; overflow-x: clip; transition: background-color 1.2s;
+}
+/* During the draft the house lights go down, so the pitch and the team colours stand out. */
+.lights-down, body:has(.room.done) { --page: 1440px; }
+.lights-down { --ground: var(--night); --sunk: #150207; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, .brand-name { font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(34px, 7.4vw, 60px); }
+h2 { font-size: 22px; line-height: 1.15; }
+h3 { margin: 24px 0 8px; font-size: 18px; font-weight: 700; }
+strong { font-weight: 700; }
+em { font-style: normal; }
+a { color: inherit; text-underline-offset: 3px; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 4px; }
+
+.wrap {
+  max-width: var(--page);
+  margin: auto;
+  padding: 0 max(16px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.bleed { width: 100vw; margin-inline: calc(50% - 50vw); } /* edge to edge */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scarf { overflow: hidden; }
+.scarf canvas { display: block; width: 100%; height: 100%; }
+.parts { position: absolute; }
+.glyph { flex: none; width: 1.3em; height: 1.3em; }
+.shirt { display: block; width: 100%; } /* Safari would draw it at its own size */
+.shirt text { font-family: Anek, sans-serif; font-weight: 800; font-stretch: 75%; }
+
+.header-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; margin-right: auto; color: inherit; text-decoration: none; }
+.crest { display: block; width: 49px; height: 56px; margin-top: -4px; filter: drop-shadow(0 2px 0 #0003); }
+.brand-name { font-size: 20px; }
+.switch { display: flex; padding: 3px; border-radius: 10px; background: var(--sunk); }
+.switch a { display: grid; place-items: center; min-height: 38px; padding: 0 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.switch [aria-current] { background: #fff; color: #000; }
+@media (max-width: 599px) {
+  .header-row { min-height: 54px; }
+  .crest { width: 42px; height: 48px; }
+  .header-row:has(.switch) .brand-name { display: none; }
+}
+
+/* White paper: things to fill in, manage or print. */
+.card, dialog { --text: #000; --soft: #574247; --line: #00000026; --raised: #f6eef0; background: #fff; color: var(--text); }
+.card { padding: 20px; border-radius: 14px; }
+.card h2 { margin-bottom: 4px; }
+dialog { width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 24px; border: 0; border-radius: 14px; }
+dialog[open] { animation: rise 0.3s var(--settle); }
+dialog::backdrop { background: #1a0309cc; }
+@keyframes rise { from { opacity: 0; translate: 0 24px; } }
+
+.muted, .hint, small { color: var(--soft); }
+.hint, small { font-size: 15px; }
+.count { margin-left: 4px; color: var(--soft); font-stretch: 100%; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.notice { margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; background: var(--sunk); }
+/* On top of everything, so it's seen however far down the page you are. */
+.offline {
+  position: fixed; inset: calc(10px + env(safe-area-inset-top)) 16px auto; z-index: 20; width: fit-content; margin-inline: auto; padding: 9px 18px 8px;
+  border-radius: 10px; background: var(--gold); color: #000; font-weight: 700; box-shadow: 0 6px 20px #0008; animation: rise 0.3s var(--settle);
+}
+.error { padding: 10px 14px; border-radius: 10px; background: var(--crimson); color: #fff; font-weight: 600; }
+.empty { padding: 16px 0; }
+.loading { display: grid; justify-items: center; gap: 14px; padding: 18vh 0; color: var(--soft); animation: appear 0.3s 0.25s backwards; }
+.loading .shirt { width: 84px; transform-origin: 50% 0; animation: swing 1.1s ease-in-out infinite alternate; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes swing { from { rotate: -9deg; } to { rotate: 9deg; } }
+
+/* Buttons are thick, and go down when you press them. */
+.btn {
+  --face: #ffffff2b; --edge: #00000070;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; margin-bottom: 4px; padding: 8px 18px;
+  border: 0; border-radius: 10px; background: var(--face); color: inherit; box-shadow: 0 4px 0 var(--edge);
+  font: inherit; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: translate 0.08s, box-shadow 0.08s, background-color 0.15s;
+}
+.btn:hover:not(:disabled) { background: color-mix(in srgb, var(--face) 80%, #fff); }
+.btn:active:not(:disabled) { translate: 0 4px; box-shadow: 0 0 0 var(--edge); }
+.btn:disabled { opacity: 0.5; box-shadow: none; cursor: not-allowed; }
+.btn[aria-pressed="true"] { --face: #fff; color: #000; }
+.btn.primary { --face: var(--gold); --edge: #a86a00; color: #000; }
+.btn.danger { --face: var(--crimson); --edge: #850c25; color: #fff; }
+.card .btn:not(.primary, .danger), dialog .btn:not(.primary, .danger) { --face: #f1e3e6; --edge: #c9adb4; }
+.btn .glyph { margin-left: -4px; }
+.btn.small { min-height: 40px; padding: 6px 13px; font-size: 15px; }
+.btn.tiny { min-height: 32px; padding: 4px 12px; font-size: 14px; }
+.btn.big { min-height: 54px; padding: 10px 26px; font-size: 20px; font-weight: 800; font-stretch: 112%; }
+.icon {
+  display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 10px; background: none; color: inherit; font-size: 19px; cursor: pointer;
+  transition: scale 0.25s var(--spring), background-color 0.15s;
+}
+.icon:hover:not(:disabled) { background: var(--raised); }
+.icon:active:not(:disabled) { scale: 0.8; }
+.icon:disabled { opacity: 0.3; cursor: default; }
+
+.form { display: grid; gap: 22px; }
+.card h2 + .form, dialog .form, summary + .form { margin-top: 16px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.form > .btn { justify-self: start; }
+.form > fieldset:not([class]) { display: grid; gap: 18px; }
+.field { display: grid; gap: 6px; }
+.field > span, legend { padding: 0; font-weight: 700; }
+input:not([type="radio"]), select, textarea {
+  width: 100%; min-height: 50px; padding: 10px 14px;
+  border: 2px solid #000; border-radius: 10px; background: #fff; color: #000;
+  font: inherit; font-size: 17px; /* below 16px, iPhones zoom in on focus */
+}
+::placeholder { color: #6b585c; opacity: 1; }
+input:disabled, select:disabled { border-color: #0006; background: #eee; }
+textarea { resize: vertical; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 14px; }
+/* Radio buttons that look like something better. The real one lies invisibly on top. */
+.choice label, .kits label, .zones label { position: relative; }
+.choice input, .kits input, .zones input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.choice label > span { display: block; padding: 9px 16px; border: 2px solid var(--line); border-radius: 10px; font-weight: 600; transition: background-color 0.15s; }
+.choice input:checked + span { border-color: #000; background: var(--gold); font-weight: 700; }
+.choice input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* Two pages of the app, one fading into the other. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+
+/* People who ask their phone for less motion see everything in its final place at once. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}

@@ -28,14 +28,21 @@ export function useCrowd({ slug, status }, teamId) {
   useEffect(() => {
     if (!supabase) return
     const room = supabase.channel(`room:${slug}`, { config: { presence: { key: deviceId() } } })
+    let timer, before = false
     room
       .on('presence', { event: 'sync' }, () => setCrowd(readCrowd(room.presenceState())))
       .on('broadcast', { event: 'reactions' }, ({ payload }) => listeners.current.forEach((hear) => hear(payload)))
       .subscribe((s) => {
         channel.current = s === 'SUBSCRIBED' ? room : null
-        if (channel.current) room.track(me.current)
+        clearTimeout(timer)
+        if (!channel.current) return
+        // If everyone's connection drops, they all come back together. Waiting a different
+        // time on each phone keeps that under Supabase's limit of 20 of these a second.
+        timer = setTimeout(() => room.track(me.current), before ? Math.random() * 4000 : 0)
+        before = true
       })
     return () => {
+      clearTimeout(timer)
       channel.current = null
       supabase.removeChannel(room)
     }
@@ -43,11 +50,15 @@ export function useCrowd({ slug, status }, teamId) {
 
   useEffect(() => { channel.current?.track({ teamId, ready }) }, [teamId, ready])
 
-  // Everyone starts fresh if the draft is reset.
+  // Everyone starts fresh if the draft is reset. It isn't cleared when the draft starts,
+  // or every captain's phone would report it at once: Supabase allows 20 of these a second.
+  const was = useRef(status)
   useEffect(() => {
-    if (status === 'signup') return
-    readyIn.delete(slug)
-    setReady(false)
+    if (status === 'signup' && was.current !== 'signup') {
+      readyIn.delete(slug)
+      setReady(false)
+    }
+    was.current = status
   }, [slug, status])
 
   const sayReady = () => { readyIn.add(slug); setReady(true) }

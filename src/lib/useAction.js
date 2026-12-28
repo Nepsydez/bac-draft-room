@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 // Runs a button's work once at a time and keeps any error to show beside it.
 export function useAction() {
@@ -18,5 +18,6 @@ export function useAction() {
       setBusy(false)
     }
   }
-  return { run, busy, error }
+  const clear = useCallback(() => setError(null), [])
+  return { run, busy, error, clear }
 }
