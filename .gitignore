@@ -5,3 +5,6 @@ dist/
 !.env.example
 data/*.sqlite
 data/*.sqlite-*
+.DS_Store
+.claude/
+recordings/
