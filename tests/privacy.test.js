@@ -12,7 +12,7 @@ describe('privacy', () => {
     try { return await codeOf(db.query(sql)) } finally { await db.exec('reset role') }
   }
   it('blocks every table and helper from the website', async () => {
-    for (const t of ['drafts', 'players', 'teams', 'picks', 'links', 'wishlists']) {
+    for (const t of ['drafts', 'players', 'teams', 'picks', 'links', 'wishlists', 'reactions']) {
       for (const sql of [`select * from public.${t}`, `delete from public.${t}`]) {
         expect(await asAnon(sql), sql).toMatch(/permission denied/)
       }
@@ -24,7 +24,7 @@ describe('privacy', () => {
     expect(rows.map((r) => r.proname)).toEqual([
       'admin_configure', 'admin_edit_player', 'admin_get_links', 'admin_pause', 'admin_pick', 'admin_replace_link',
       'admin_reset', 'admin_resume', 'admin_set_captain', 'admin_set_player_status', 'admin_set_reactions', 'admin_start',
-      'admin_undo', 'get_draft_state', 'make_pick', 'register_player', 'resolve_timeout', 'save_wishlist', 'update_team'])
+      'admin_undo', 'get_draft_state', 'make_pick', 'react', 'register_player', 'resolve_timeout', 'save_wishlist', 'update_team'])
   })
   it('shows skill to captains and admin only, and wishlists to their owner only', async () => {
     const d = await setup(db)
