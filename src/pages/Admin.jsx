@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import PlayerForm from '../components/PlayerForm.jsx'
 import { ConfirmButton, CopyButton, ErrorText } from '../components/ui.jsx'
 import { call } from '../lib/api.js'
@@ -39,12 +39,56 @@ export default function Admin({ state, refresh }) {
           <Signups state={state} admin={admin} setup={setup} />
         </div>
         <div>
+          <DraftNight state={state} admin={admin} setup={setup} />
           <Format key={JSON.stringify([draft.name, state.teams.length, draft.squadSize, draft.firstPickSeconds, draft.pickSeconds])}
             state={state} admin={admin} setup={setup} />
           <Captains state={state} admin={admin} setup={setup} />
         </div>
       </div>
     </>
+  )
+}
+
+function DraftNight({ state: { draft, teams, players }, admin, setup }) {
+  const { run, busy, error } = useAction()
+  const navigate = useNavigate()
+  if (!setup) {
+    return (
+      <section className="card">
+        <h2>Draft night</h2>
+        <p className="muted">Pause, undo and pick for a captain from the draft room.</p>
+        <ErrorText>{error}</ErrorText>
+        <div className="row">
+          <Link className="btn primary" to={`/d/${draft.slug}`}>Go to the draft room</Link>
+          <ConfirmButton disabled={busy} confirm="Clear every pick and reopen signups?" onConfirm={() => run(() => admin('admin_reset'))}>Reset draft</ConfirmButton>
+        </div>
+      </section>
+    )
+  }
+  const missing = teams.filter((t) => !t.captainId).length
+  const waiting = players.filter((p) => p.status === 'pending').length
+  const approved = players.filter((p) => p.status === 'approved').length
+  const { picks, reserves, short } = forecast({ approved, teams: teams.length, squadSize: draft.squadSize })
+  const ready = !missing && picks > 0
+  const notes = [
+    missing && `Choose ${missing} more captain${missing > 1 ? 's' : ''}.`,
+    !picks && 'Approve more players.',
+    ready && `Ready: ${teams.length} teams and ${picks} picks.`,
+    ready && short > 0 && `Squads will be ${short} player${short > 1 ? 's' : ''} short in total.`,
+    ready && reserves > 0 && `${reserves} on the reserve list.`,
+    waiting > 0 && `${waiting} signup${waiting > 1 ? 's are' : ' is'} still waiting and won’t be in the draft.`,
+  ].filter(Boolean)
+  const start = () => run(async () => {
+    await admin('admin_start')
+    navigate(`/d/${draft.slug}`)
+  })
+  return (
+    <section className="card">
+      <h2>Draft night</h2>
+      <p className="muted">{notes.join(' ')}</p>
+      <ErrorText>{error}</ErrorText>
+      <ConfirmButton className="btn primary" disabled={!ready || busy} confirm="Start now and close signups?" onConfirm={start}>Start the draft</ConfirmButton>
+    </section>
   )
 }
 

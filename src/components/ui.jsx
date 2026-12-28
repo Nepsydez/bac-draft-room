@@ -24,7 +24,7 @@ export function CopyButton({ text, children, className = 'btn' }) {
 }
 
 // Needs a second tap to go ahead, for things that are hard to take back.
-export function ConfirmButton({ onConfirm, confirm, children, ...props }) {
+export function ConfirmButton({ onConfirm, confirm, children, className = 'btn', ...props }) {
   const [asking, setAsking] = useState(false)
   useEffect(() => {
     if (!asking) return
@@ -32,7 +32,7 @@ export function ConfirmButton({ onConfirm, confirm, children, ...props }) {
     return () => clearTimeout(t)
   }, [asking])
   return (
-    <button type="button" className={asking ? 'btn danger' : 'btn'} {...props}
+    <button type="button" className={asking ? `${className} danger` : className} {...props}
       onClick={() => { if (asking) onConfirm(); setAsking(!asking) }}>
       {asking ? confirm : children}
     </button>

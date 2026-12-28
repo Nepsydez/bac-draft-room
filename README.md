@@ -2,7 +2,7 @@
 
 Player signup and a live snake draft for the Baltimore Athletic Club indoor cup.
 
-**Status:** being rebuilt with React and Supabase. Signup, the admin page and private links work. The live draft screen comes next.
+**Status:** being rebuilt with React and Supabase. Signup, the admin page and the live draft room work. The animations, sounds and reactions, then hosting, come next.
 
 ## Run it
 
@@ -41,6 +41,6 @@ The tests run every rule against a temporary Postgres database in memory. They n
 |---|---|
 | `src/` | The React website |
 | `supabase/migrations/` | Database tables, then the draft rules as Postgres functions |
-| `tests/` | Tests for the rules, clock, admin controls and privacy |
+| `tests/` | Tests for the rules, clock, admin controls, privacy and what the room shows |
 
 Browsers can't read the tables directly. Every action goes through a function that checks the secret link, the turn, the clock and the player.
