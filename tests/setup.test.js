@@ -32,6 +32,24 @@ describe('signup', () => {
     for (let i = 0; i < 95; i++) await join({ p_name: `Extra ${i}` })
     expect(await codeOf(join())).toBe('FULL')
   })
+  it('gives back the places and names of declined signups', async () => {
+    const d = await setup(db, { slug: 'other', players: 5 })
+    const joinOther = (p_name) => join({ p_slug: 'other', p_name })
+    const setStatus = (p_player_ids, p_status) => admin(d, 'admin_set_player_status', { p_player_ids, p_status })
+    const fakes = []
+    for (let i = 0; i < 95; i++) fakes.push(await joinOther(i ? `Fake ${i}` : 'Sam Lee'))
+    expect(await codeOf(joinOther('Real Rita'))).toBe('FULL')
+    await setStatus(fakes, 'declined')
+    const sam = await joinOther('sam lee')
+    expect(await codeOf(joinOther('Sam Lee'))).toBe('NAME_TAKEN')
+    // The declined one can only come back under another name.
+    expect(await codeOf(setStatus([fakes[0]], 'approved'))).toBe('NAME_TAKEN')
+    await admin(d, 'admin_edit_player', { p_player_id: fakes[0], p_name: 'Sam B Lee', p_position: 'GK', p_skill: 'casual' })
+    await setStatus([fakes[0], sam], 'approved')
+    const names = (await d.state()).players.map((p) => p.name)
+    expect(names).toEqual(expect.arrayContaining(['sam lee', 'Sam B Lee']))
+    expect(names).not.toContain('Fake 1')
+  })
 })
 
 describe('starting', () => {

@@ -149,8 +149,13 @@ function Signups({ state: { players, teams }, admin, setup }) {
       <ErrorText>{error}</ErrorText>
       <div className="sub-head">
         <h3>Waiting for approval <span className="count">{pending.length}</span></h3>
-        {setup && pending.length > 1 &&
-          <button type="button" className="btn small" disabled={busy} onClick={() => setStatus(pending, 'approved')}>Approve all</button>}
+        {setup && pending.length > 1 && (
+          <div className="row">
+            <ConfirmButton className="btn small" disabled={busy} confirm={`Decline all ${pending.length}?`}
+              onConfirm={() => setStatus(pending, 'declined')}>Decline all</ConfirmButton>
+            <button type="button" className="btn small" disabled={busy} onClick={() => setStatus(pending, 'approved')}>Approve all</button>
+          </div>
+        )}
       </div>
       {pending.length ? list(pending, (p) => <>{button(p, 'declined', 'Decline')}{button(p, 'approved', 'Approve', 'primary')}</>)
         : <p className="muted">Nobody is waiting. New signups appear here on their own.</p>}
